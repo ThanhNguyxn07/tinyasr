@@ -610,9 +610,10 @@ impl<'m> Session<'m> {
         let refresh = if self.opt.low_cpu { REFRESH * 2 } else { REFRESH };
         // not on the first moments of a sound: the model guesses whole words from 40 ms of it
         let onset = voiced && self.vf.iter().rev().take(ONSET).any(|v| !v);
+        let overdue = self.pos - self.open0 >= CAP && self.pos - self.full_at >= CAP / 4;
         if self.full_dirty
             && !onset
-            && (self.pos - self.full_at) as f64 >= self.gap
+            && (overdue || (self.pos - self.full_at) as f64 >= self.gap)
             && (self.quiet >= PAUSE || self.pos - self.full_at >= refresh)
         {
             self.redecode(false);
